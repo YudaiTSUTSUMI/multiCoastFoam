@@ -1,0 +1,25 @@
+#!/bin/bash
+
+NP=12
+
+#(cd components && ./prepareBaseMesh && ./prepareFreeFloatMesh)
+#(cd run1 && ./run.pre && rm -rf processor* && decomposePar -allRegions)
+#(cd run1 && rm -rf processor* && decomposePar -allRegions)
+#(cd run1 && mpirun -np $NP multiCoastFoam -parallel | tee solve.log)
+
+rm -rf processor*
+
+surfaceFeatureExtract
+
+blockMesh
+
+decomposePar -force
+
+mpirun -np 12 snappyHexMesh -parallel -overwrite 2>&1 | tee -a log.snappyHexMesh
+
+reconstructParMesh -constant
+
+rm -rf processor*
+
+#reconstructPar -allRegions
+# mpirun -np 16 multiCoastFoam -parallel | tee solve.log
